@@ -1,10 +1,11 @@
 from abc import ABC
-from typing import Dict, Union, List
-from pymupdf import Document
+from typing import Dict, Union, List, Tuple
+from pymupdf import Document as FitzDoc_
+from pikepdf._core import Pdf as PikeDoc_
 from os import PathLike
 
 from page_buffer_item import PageBufferItem
-from page_component import PageComponentItem
+from page_component import PageComponentItem, getPgComponentItemsFrmFitz
 
 import sys
 # import fitz  # PyMuPDF
@@ -24,12 +25,24 @@ import os
 
 class DocumentWrapper(ABC):
     @classmethod 
-    def getQPixItem(self, page_idx:int) -> "QGraphicsPixmapItem":
-        pass
+    def getPixItem(self, page_idx:int) -> "QGraphicsPixmapItem":
+        raise NotImplementedError
+
+    @classmethod
+    def getPixItems(self, page_idxes:List[int]) -> Dict[int, PageBufferItem]:
+        raise NotImplementedError
+
+    @classmethod
+    def getPageWH(self, page_idx:int) -> Tuple[float,float]:
+        raise NotImplementedError
 
     @classmethod
     def saveFile(self, path:Union[str,PathLike[str]]):
-        pass
+        raise NotImplementedError
+
+    @classmethod 
+    def addImage(self,*args):
+        raise NotImplementedError
 
 class StandardDocumentWrapper(DocumentWrapper):
     def __init__(self, doc:Document, metadata=None, structure_tree=None, has_components=False):
@@ -45,6 +58,11 @@ class StandardDocumentWrapper(DocumentWrapper):
         self.structure_tree = structure_tree
         self.has_components = has_components
 
+    @classmethod
+    def getPageWH(self, page_idx:int) -> Tuple[float,float]:
+        rect = self.doc[page_idx].rect
+        return rect.width, rect.height
+
     def getPixItem(self, page_idx:int) -> PageBufferItem:
         pix = self.doc[page_idx].get_pixmap(alpha=False)
         img = QImage(pix.samples, pix.width, pix.height, pix.stride, QImage.Format.Format_RGB888)
@@ -55,7 +73,9 @@ class StandardDocumentWrapper(DocumentWrapper):
     def getComponentItems(self, page_idx:int) -> PageComponentItem:
         # For single page
         # FIXME
-        return []
+        page = self.doc[page_idx]
+        components = getPgComponentItemsFrmFitz(page)
+        return components
 
     def getPixItems(self, page_idxes:List[int]) -> Dict[int, PageBufferItem]:
         # TODO: better implementation
@@ -75,4 +95,9 @@ class StandardDocumentWrapper(DocumentWrapper):
             # item.update() # FIXME
 
     def saveFile(self, path):
-        raise NotImplementedError
+        self.doc.save(path)
+        
+
+class PikePdfDocumentWrapper(DocumentWrapper):
+    def __init__(self, doc):
+        pass
