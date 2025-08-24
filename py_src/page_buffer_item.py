@@ -3,29 +3,26 @@ from PyQt6.QtWidgets import QApplication, QGraphicsScene, QGraphicsView, QGraphi
 from PyQt6.QtGui import QPixmap
 from typing import Union,Dict,List
 
-# class PlumberBu
-# class PageBufferItem(QGraphicsPixmapItem):
-    # def __init__(self, pix_item:QGraphicsPixmapItem, additional_info=None):
-        # self.pix_item = pix_item
-        # if additional_info is None:
-            # additional_info = {}
-        # self.additional_info = additional_info
 
-    # def setPixmap(self, qpix:QPixmap):
-        # self.pix_item.setPixmap(qpix)
-
-    # def add_to_scene(self, scene):
-        # pass #TODO 
-
-    # def update(self):
-        # pass
-from page_component import PageComponentItem
+from page_component import PageComponentItem, getPgComponentItemsFrmFitz
 class PageBufferItem(QGraphicsPixmapItem):
     def __init__(self, qpix:QPixmap, components:List[PageComponentItem], page_idx:int):
-        # FIXME: if id can be gotten then change components to dict 
+        # FIXME: if id can get then change components to dict 
         super().__init__(qpix)
         self.components = components
         self.page_idx = page_idx
+
+    @staticmethod
+    def frmFitzPage(fitz_page:"FitzPage_", page_idx) -> "PageBufferItem":
+        from pymupdf import Page as FitzPage_
+        from PyQt6.QtGui import QPixmap, QImage
+        pix = fitz_page.get_pixmap(alpha=False)
+        img = QImage(pix.samples, pix.width, pix.height, pix.stride, QImage.Format.Format_RGB888)
+        qpix = QPixmap.fromImage(img)
+        # TODO: get components
+        components = getPgComponentItemsFrmFitz(fitz_page)
+        item = PageBufferItem(qpix, components, page_idx)
+        return item
 
 
 # class PlumberPageBufferItem(PageBufferItem):
@@ -49,3 +46,19 @@ class PageBufferItem(QGraphicsPixmapItem):
         # if "plumber" in self.additional_info.keys():
             # self.additional_info["plumber"].close(((())))
 
+# class PlumberBu
+# class PageBufferItem(QGraphicsPixmapItem):
+    # def __init__(self, pix_item:QGraphicsPixmapItem, additional_info=None):
+        # self.pix_item = pix_item
+        # if additional_info is None:
+            # additional_info = {}
+        # self.additional_info = additional_info
+
+    # def setPixmap(self, qpix:QPixmap):
+        # self.pix_item.setPixmap(qpix)
+
+    # def add_to_scene(self, scene):
+        # pass #TODO 
+
+    # def update(self):
+        # pass

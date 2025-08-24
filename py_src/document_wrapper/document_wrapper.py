@@ -7,6 +7,11 @@ from page_component import PageComponentItem, getPgComponentItemsFrmFitz
 
 
 class DocumentWrapper(ABC):
+    @classmethod
+    @property
+    def pageCount(self) -> int:
+        raise NotImplementedError
+
     @classmethod 
     def getPixItem(self, page_idx:int) -> "QGraphicsPixmapItem":
         raise NotImplementedError

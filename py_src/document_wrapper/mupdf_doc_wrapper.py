@@ -1,6 +1,6 @@
 from abc import ABC
 from typing import Dict, Union, List, Tuple
-from pymupdf import Document as FitzDoc_
+from typedef import FitzDoc_
 import os
 from os import PathLike
 
@@ -30,6 +30,10 @@ class FitzDocumentWrapper(DocumentWrapper):
         self.metadata = metadata
         self.structure_tree = structure_tree
         self.has_components = has_components
+    
+    @property
+    def pageCount(self) -> int: 
+        return self.doc.page_count
 
     def getPageWH(self, page_idx:int) -> Tuple[float,float]:
         rect = self.doc[page_idx].rect
