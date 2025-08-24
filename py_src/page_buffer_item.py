@@ -1,9 +1,7 @@
 from abc import ABC
 from PyQt6.QtWidgets import QApplication, QGraphicsScene, QGraphicsView, QGraphicsPixmapItem
 from PyQt6.QtGui import QPixmap
-# class BufferItem:
-    # pass 
-
+from typing import Union,Dict,List
 
 # class PlumberBu
 # class PageBufferItem(QGraphicsPixmapItem):
@@ -28,15 +26,6 @@ class PageBufferItem(QGraphicsPixmapItem):
         super().__init__(qpix)
         self.components = components
         self.page_idx = page_idx
-
-    
-
-    
-
-# class ComponentPageBufferItem:
-    # def __init__():
-        # # components: a dict
-        # pass
 
 
 # class PlumberPageBufferItem(PageBufferItem):

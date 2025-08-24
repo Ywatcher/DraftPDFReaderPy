@@ -1,18 +1,16 @@
+from abc import ABC
+from typing import Union,List,Dict,Optional
 from document_wrapper import DocumentWrapper
 from page_buffer_item import PageBufferItem
 class PageBuffer(ABC):
     def __init__(self, doc:DocumentWrapper):
         self.doc = doc
-        # self.buffer:Dict[int, PageBufferItem] = {}
+        # self.scene = None
 
-    # def request_pages(self, page_numbers:List[int]) -> Dict[int, PageBufferItem]:
-        # return 
-        # return {
-            # page_idx: PageBufferItem(
-                # pix_item = self.doc.getBufferItem(page_idx)
-            # )
-            # for page_idx in page_numbers
-        # }
+    # @classmethod
+    # def init_scene(self, scene:Optional[QGraphicsScene] = None) -> QGraphicsScene:
+        # pass
+
     @classmethod
     def add_pages(self, pages_idxes, to_return=True):
         pass
@@ -24,18 +22,23 @@ class PageBuffer(ABC):
 
     def refresh_page(self, page_idx):
         if page_idx in self.page_idxes:
-            self.doc.updateBufferItems([page_idx]) # FIXME
-            # pix = self.doc[page_number].get_pixmap(alpha=False)
-            # img = QImage(pix.samples, pix.width, pix.height, pix.stride, QImage.Format.Format_RGB888)
-            # qpix = QPixmap.fromImage(img)
-            # qpixItem = self.doc.getQPixItem(page_number)
-            # self.buffer[page_number].setPixmap(qpix)
-
+            self.doc.updatePageItems([self.buffer[page_idx]]) # FIXME
 
 class LazyPageBuffer(PageBuffer):
-    def __init__(self, doc):
+    def __init__(self, doc:DocumentWrapper):
+        # TODO: add all pages to scenes
         super().__init__(doc)
         self.buffer = {}
+        # self.scene = None
+
+    # def init_scene(self, scene=None) -> QGraphicsScene:
+        # if self.scene is None: 
+            # if scene is None: 
+                # scene = QGraphicsScene()
+                # self.scene = scene
+        # else:
+            # return self.scene
+
 
     @property
     def page_idxes(self):

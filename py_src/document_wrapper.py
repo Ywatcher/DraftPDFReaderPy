@@ -49,7 +49,7 @@ class StandardDocumentWrapper(DocumentWrapper):
         pix = self.doc[page_idx].get_pixmap(alpha=False)
         img = QImage(pix.samples, pix.width, pix.height, pix.stride, QImage.Format.Format_RGB888)
         qpix = QPixmap.fromImage(img)
-        item = PageBufferItem(qpix, self.getComponentItems(page_idx))
+        item = PageBufferItem(qpix, self.getComponentItems(page_idx),page_idx)
         return item
 
     def getComponentItems(self, page_idx:int) -> PageComponentItem:
@@ -64,16 +64,15 @@ class StandardDocumentWrapper(DocumentWrapper):
                 for page_idx in page_idxes
             }
 
-    # def getBufferItem(self, page_idxes:List[int]) -> Dict[int, PageBufferItem]:
-        # return {
-            # page_idx: PageBufferItem(
-                # pix_item = self.getQPixItem(page_idx)
-            # )
-            # for page_idx in page_idxes
-        # }
-
-    def updateBufferItems(self, page_idxes):
-        pass
+    def updatePageItems(self, page_items:List[PageBufferItem]):
+        for item in page_items:
+            page_idx = item.page_idx
+            print(page_idx)
+            pix = self.doc[page_idx].get_pixmap(alpha=False)
+            img = QImage(pix.samples, pix.width, pix.height, pix.stride, QImage.Format.Format_RGB888)
+            qpix = QPixmap.fromImage(img)
+            item.setPixmap(qpix)
+            # item.update() # FIXME
 
     def saveFile(self, path):
         raise NotImplementedError
